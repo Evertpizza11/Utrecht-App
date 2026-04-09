@@ -1,0 +1,33 @@
+sources:
+  - name: TivoliVredenburg
+    url: "https://www.tivolivredenburg.nl/agenda/"
+    parser: tivolivredenburg
+
+  - name: Ekko
+    url: "https://www.ekko.nl/programma/"
+    parser: general
+
+  - name: De Helling
+    url: "https://www.dehelling.nl"
+    parser: general
+
+  - name: DB
+    url: https://www.dbstudio.nl/agenda/
+    parser: general
+
+  - name: ACU
+    url: "https://acu.nl/agenda/"
+    parser: general
+
+  - name: UITAGENDA
+    url: "https://www.uitagenda.nl/utrecht"
+    parser: uitagenda
+
+  - name: Stadsschouwburg Utrecht
+    url: "https://www.stadsschouwburg-utrecht.nl/agenda/"
+    parser: stadsschouwburg 
+
+  - name: Discover Utrecht
+    url: "https://www.discover-utrecht.com/agenda/"
+    parser: discover_utrecht
+    

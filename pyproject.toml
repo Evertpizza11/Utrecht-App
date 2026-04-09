@@ -1,0 +1,28 @@
+[project]
+name = "utrecht-app"
+version = "0.1.0"
+description = "Utrecht event scraper and viewer"
+authors = [
+    {name = "evert"}
+]
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.40.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.0.0",
+    "streamlit>=1.30.0",
+    "pyyaml>=6.0",
+    "matplotlib (>=3.10.8,<4.0.0)",
+    "seaborn (>=0.13.2,<0.14.0)",
+]
+
+[project.scripts]
+scrape = "main:main"
+
+[tool.poetry]
+package-mode = false
+name = "utrecht-app"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
