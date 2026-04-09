@@ -2,32 +2,47 @@ sources:
   - name: TivoliVredenburg
     url: "https://www.tivolivredenburg.nl/agenda/"
     parser: tivolivredenburg
+    logo: "https://www.tivolivredenburg.nl/apple-touch-icon.png"
 
   - name: Ekko
     url: "https://www.ekko.nl/programma/"
     parser: general
+    logo: "https://www.ekko.nl/apple-touch-icon.png"
 
   - name: De Helling
-    url: "https://www.dehelling.nl"
+    url: "https://www.dehelling.nl/agenda/"
     parser: general
+    logo: "https://www.dehelling.nl/apple-touch-icon.png"
 
   - name: DB
-    url: https://www.dbstudio.nl/agenda/
+    url: "https://www.dbstudio.nl/agenda/"
     parser: general
+    logo: "https://www.dbstudio.nl/apple-touch-icon.png"
 
   - name: ACU
     url: "https://acu.nl/agenda/"
     parser: general
+    logo: "https://acu.nl/apple-touch-icon.png"
 
   - name: UITAGENDA
     url: "https://www.uitagenda.nl/utrecht"
     parser: uitagenda
+    logo: "https://www.uitagenda.nl/apple-touch-icon.png"
 
   - name: Stadsschouwburg Utrecht
     url: "https://www.stadsschouwburg-utrecht.nl/agenda/"
-    parser: stadsschouwburg 
+    parser: general
+    logo: "https://www.stadsschouwburg-utrecht.nl/apple-touch-icon.png"
 
   - name: Discover Utrecht
     url: "https://www.discover-utrecht.com/agenda/"
     parser: discover_utrecht
-    
+    logo: "https://www.discover-utrecht.com/apple-touch-icon.png"
+
+# ---------------------------------------------------------------------------
+# To add a new venue:
+#   1. Add an entry below with name, url, parser: general, and logo
+#   2. Run python main.py — if 0 events are found, add a site-specific parser
+#      in scraper.py with a SiteConfig pointing at the right CSS selectors,
+#      then change parser: to the new key.
+# ---------------------------------------------------------------------------

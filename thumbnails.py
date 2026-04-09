@@ -1,6 +1,8 @@
 """
-Downloads event images and stores them in the thumbnails/ folder.
-Filenames are derived from the event date + title slug so re-runs are idempotent.
+Downloads event images and venue logos to the thumbnails/ folder.
+- Event images go to  thumbnails/{date}_{slug}.{ext}
+- Venue logos go to   thumbnails/logos/{source_slug}.{ext}
+Re-runs are idempotent: existing files are never re-downloaded.
 """
 
 import re
@@ -12,6 +14,7 @@ import requests
 from schemas import Event
 
 THUMBNAILS_DIR = Path(__file__).parent / "thumbnails"
+LOGOS_DIR = THUMBNAILS_DIR / "logos"
 PROJECT_ROOT = Path(__file__).parent
 
 _HEADERS = {
@@ -22,7 +25,7 @@ _HEADERS = {
     )
 }
 _TIMEOUT = 15
-_VALID_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+_VALID_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".ico"}
 
 
 def _slug(text: str) -> str:
@@ -34,37 +37,59 @@ def _ext(url: str) -> str:
     return suffix if suffix in _VALID_EXTS else ".jpg"
 
 
-def download_one(event: Event) -> Optional[str]:
-    """Download the thumbnail for a single event. Returns local relative path or None."""
-    if not event.image_url:
-        return None
-
-    THUMBNAILS_DIR.mkdir(exist_ok=True)
-
-    filename = f"{event.date}_{_slug(event.title)}{_ext(event.image_url)}"
-    dest = THUMBNAILS_DIR / filename
-    rel_path = str(dest.relative_to(PROJECT_ROOT))
-
+def _download(url: str, dest: Path) -> Optional[str]:
+    """Download url → dest. Returns relative path string or None on failure."""
     if dest.exists():
-        return rel_path  # already downloaded, skip
-
+        return str(dest.relative_to(PROJECT_ROOT))
     try:
-        resp = requests.get(event.image_url, headers=_HEADERS, timeout=_TIMEOUT, stream=True)
+        resp = requests.get(url, headers=_HEADERS, timeout=_TIMEOUT, stream=True)
         resp.raise_for_status()
+        dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(resp.content)
-        return rel_path
+        return str(dest.relative_to(PROJECT_ROOT))
     except Exception as exc:
-        print(f"  [thumbnail] FAILED {event.title[:40]!r}: {exc}")
+        print(f"  [download] FAILED {url!r}: {exc}")
         return None
 
 
-def download_all(events: list[Event]) -> list[Event]:
-    """Download thumbnails for all events in-place, returns the same list."""
+def download_logo(source_name: str, logo_url: str) -> Optional[str]:
+    """Download a venue logo. Returns relative path or None."""
+    dest = LOGOS_DIR / f"{_slug(source_name)}{_ext(logo_url)}"
+    return _download(logo_url, dest)
+
+
+def download_one(event: Event) -> Optional[str]:
+    """Download the event's own image. Returns relative path or None."""
+    if not event.image_url or not event.image_url.startswith("http"):
+        return None
+    dest = THUMBNAILS_DIR / f"{event.date}_{_slug(event.title)}{_ext(event.image_url)}"
+    return _download(event.image_url, dest)
+
+
+def download_all(events: list[Event], logo_map: dict[str, str] | None = None) -> list[Event]:
+    """
+    Download thumbnails for all events.
+    Falls back to the venue logo when an event has no image.
+    logo_map: {source_name: logo_url}
+    """
+    logo_map = logo_map or {}
+
+    # Pre-download all logos once
+    cached_logos: dict[str, Optional[str]] = {}
+    if logo_map:
+        print("Downloading venue logos ...")
+        for source_name, logo_url in logo_map.items():
+            cached_logos[source_name] = download_logo(source_name, logo_url)
+            print(f"  {source_name}: {cached_logos[source_name] or 'failed'}")
+
     total = len(events)
-    print(f"Downloading thumbnails for {total} events ...")
+    print(f"\nDownloading event thumbnails for {total} events ...")
     for i, event in enumerate(events, 1):
         local = download_one(event)
+        if not local:
+            local = cached_logos.get(event.source)  # logo fallback
         event.thumbnail = local
-        status = local or "skipped"
-        print(f"  [{i}/{total}] {event.title[:45]:<45}  {status}")
+        status = local or "no image"
+        print(f"  [{i:>3}/{total}] {event.title[:45]:<45}  {status}")
+
     return events

@@ -1,5 +1,5 @@
 from schemas import DEFAULT_DATA_FILE, save_events
-from scraper import scrape_all
+from scraper import load_logo_map, scrape_all
 from thumbnails import download_all
 
 
@@ -12,7 +12,8 @@ def main():
         return
 
     print(f"\n=== Downloading thumbnails ===")
-    events = download_all(events)
+    logo_map = load_logo_map()
+    events = download_all(events, logo_map=logo_map)
 
     print(f"\n=== Saving data ===")
     save_events(events, DEFAULT_DATA_FILE)
